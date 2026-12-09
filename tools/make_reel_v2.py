@@ -43,8 +43,14 @@ def pop(x):
 
 
 # ---------- 훅 화면 ----------
+MAXW = W - 96 * 2
+
+
 def text_layer(text, fnt, fill, pad=24, bg=None, radius=0, outline=None):
     tmp = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+    # 화면 폭을 넘으면 글자 크기를 줄여서 맞춘다
+    while tmp.textbbox((0, 0), text, font=fnt)[2] + pad * 2 > MAXW and fnt.size > 30:
+        fnt = fnt.font_variant(size=fnt.size - 4)
     l, t, r, b = tmp.textbbox((0, 0), text, font=fnt)
     w, h = r - l + pad * 2, b - t + pad * 2
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -60,7 +66,8 @@ def emoji_layer(ch, size):
     im = Image.new("RGBA", (140, 140), (0, 0, 0, 0))
     ImageDraw.Draw(im).text((8, 8), ch, font=f, embedded_color=True)
     im = im.crop(im.getbbox())
-    return im.resize((size, round(im.height * size / im.width)), Image.LANCZOS)
+    k = size / max(im.width, im.height)  # 세로로 긴 이모지도 같은 상자 안에
+    return im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
 
 
 def sparkle(d, x, y, r, a):
